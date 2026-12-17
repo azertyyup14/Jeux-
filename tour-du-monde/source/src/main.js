@@ -2,7 +2,7 @@ import * as R from './rules.js';
 import {BOARD, G, COLORS, CHANCE, COMM} from './rules.js';
 import {poster, svgIcon} from './art.js';
 import {createScene} from './scene.js';
-import {connect, Room, BROKERS, makeCode, brokerOf} from './net.js';
+import {connect, Room, makeCode} from './net.js';
 {
 const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -43,15 +43,14 @@ function home(){scene.view.top=0;scene.view.bottom=0;scene.fit();
 async function start(code){
  const nm=$('#nm').value.trim();if(!nm)return toast('Écris ton prénom.','err');ls.set('tdm_name',nm);ls.set('tdm_color',pickColor);
  $('#home').querySelector('.card').classList.add('wait');toast('Connexion…');
- let client=null,bi;
- const order=code?[brokerOf(code)]:[0,1];
- for(const b of order){try{client=await connect(BROKERS[b]);bi=b;break}catch(e){}}
- if(!client){$('#home').querySelector('.card').classList.remove('wait');return toast('Connexion impossible. Vérifie internet et réessaie.','err')}
- const creating=!code;if(creating)code=makeCode(bi);
+ let client=null;
+ try{client=await connect()}catch(e){}
+ if(!client){$('#home').querySelector('.card').classList.remove('wait');return toast('Aucun serveur de jeu joignable depuis ce réseau. Essaie en Wi-Fi ou en 4G.','err')}
+ const creating=!code;if(creating)code=makeCode();
  room=new Room(client,code,ME,{reduce:(s,a)=>R.apply(s,a),onState,onError:m=>toast(m,'err'),onNet:k=>{$('#net').hidden=k==='ok';}});
  ls.set('tdm_code',code);
  if(creating){room.publish(R.newGame(code,ME));room.send({type:'join',name:nm,color:pickColor})}
- else{let tries=0;const w=setInterval(()=>{tries++;if(room.state){clearInterval(w);if(!room.state.players.some(p=>p.id===ME)){if(room.state.phase!=='lobby'){toast('Cette partie a déjà commencé sans toi.','err');}else room.send({type:'join',name:nm,color:pickColor})}}else if(tries>16){clearInterval(w);toast('Partie introuvable. Vérifie le code.','err');$('#home').querySelector('.card').classList.remove('wait');room.close();room=null}},500)}
+ else{let tries=0;const w=setInterval(()=>{tries++;if(room.state){clearInterval(w);if(!room.state.players.some(p=>p.id===ME)){if(room.state.phase!=='lobby'){toast('Cette partie a déjà commencé sans toi.','err');}else room.send({type:'join',name:nm,color:pickColor})}}else if(tries>24){clearInterval(w);toast('Partie introuvable. Vérifie le code.','err');$('#home').querySelector('.card').classList.remove('wait');room.close();room=null}},500)}
 }
 
 // ---------- rendu principal
