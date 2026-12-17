@@ -34,7 +34,7 @@ function home(){scene.view.top=0;scene.view.bottom=0;scene.fit();
   <div class="or"><span>ou rejoindre avec un code</span></div>
   <div class="join"><input id="code" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" value=""><button class="ghost" id="bJoin">REJOINDRE</button></div>
   ${lastCode?`<button class="link" id="bResume">Reprendre la partie ${esc(lastCode)}</button>`:''}
- </div><div class="foot">2 à 10 joueurs · chacun sur son téléphone</div>`;
+ </div><div class="foot">2 à 10 joueurs · chacun sur son téléphone · v3</div>`;
  $('#home').hidden=false;
  document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{pickColor=b.dataset.c;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b))});
  $('#bCreate').onclick=()=>start(null);$('#bJoin').onclick=()=>{const c=$('#code').value.trim().toUpperCase();if(c.length!==5)return toast('Le code fait 5 caractères.','err');start(c)};
