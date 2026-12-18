@@ -9,8 +9,12 @@ const PCOL=['#e11d48','#2563eb','#16a34a','#f59e0b','#9333ea','#0891b2'];
 const LS={get(k,d){try{const v=localStorage.getItem('qr-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('qr-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('qr-'+k)}catch(e){}}};
 
 /* ---------- icônes ---------- */
+const rad=d=>d*Math.PI/180;
 let gid=0;
 function gem(c,d,sz){const id='g'+(++gid);return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><path d="M22 34L36 16H64L78 34L50 88Z" fill="url(#${id})" stroke="#fff" stroke-opacity=".9" stroke-width="3" stroke-linejoin="round"/><path d="M22 34H78M36 16L43 34L50 88L57 34L64 16M43 34L50 16L57 34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linejoin="round"/></svg>`}
+function pieP(gems,r,cx,cy,empty){let o='';for(let k=0;k<6;k++){const a0=rad(k*60-120+2),a1=rad(k*60-60-2);const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);o+=`<path d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z" fill="${gems[k]?CATS[k].c:(empty||'#2a2250')}"/>`}return o}
+const pie=(gems,sz)=>`<svg viewBox="-30 -30 60 60" width="${sz}" height="${sz}"><circle r="29" fill="#fff8e6"/>${pieP(gems,26,0,0)}</svg>`;
+const SWORD='M4 4L15 15M12 17L17 12M16 16L20 20M20 4L9 15M7 12L12 17M8 16L4 20';
 const ICP={
  geo:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18',
  div:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z',
@@ -19,17 +23,17 @@ const ICP={
  sci:'M5 19C5 10 11 5 20 5c0 9-5 14-14 14M5 19l8-8',
  sport:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M5.6 5.6c3 3.2 3 9.6 0 12.8M18.4 5.6c-3 3.2-3 9.6 0 12.8'
 };
+const ic2=(d,sz)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}"><path d="${d}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const ic=(k,sz,col)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}"><path d="${ICP[k]}" fill="none" stroke="${col||'#fff'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const CROWN=`<path d="M-46 22L-56-26L-26 -2L0-40L26-2L56-26L46 22Z" fill="url(#gold)" stroke="#7a5400" stroke-width="4" stroke-linejoin="round"/><rect x="-48" y="24" width="96" height="14" rx="5" fill="url(#gold)" stroke="#7a5400" stroke-width="4"/><circle cx="0" cy="6" r="7" fill="#ff3b6b"/><circle cx="-26" cy="12" r="5" fill="#2f7bff"/><circle cx="26" cy="12" r="5" fill="#22c55e"/><circle cx="0" cy="-42" r="6" fill="#fff3c4" stroke="#7a5400" stroke-width="3"/><circle cx="-56" cy="-28" r="5" fill="#fff3c4" stroke="#7a5400" stroke-width="3"/><circle cx="56" cy="-28" r="5" fill="#fff3c4" stroke="#7a5400" stroke-width="3"/>`;
-const LOGO=`<svg viewBox="-130 -110 260 220"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66b"/><stop offset="1" stop-color="#b88412"/></linearGradient></defs>${CATS.map((c,i)=>{const a=(i*60-90)*Math.PI/180;return `<g transform="translate(${Math.cos(a)*92} ${Math.sin(a)*80+8}) scale(.42) translate(-50 -50)">${gem(c.c,c.d,100)}</g>`}).join('')}<g transform="translate(0 6) scale(1.05)">${CROWN}</g></svg>`;
+const LOGO=`<svg viewBox="-130 -110 260 220"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66b"/><stop offset="1" stop-color="#b88412"/></linearGradient></defs><circle cx="0" cy="34" r="74" fill="url(#gold)"/><circle cx="0" cy="34" r="66" fill="#fff8e6"/>${pieP([1,1,1,1,1,1],60,0,34)}<g transform="translate(0 -48) scale(1.05)">${CROWN}</g></svg>`;
 
 /* ---------- plateau ---------- */
 const N=42, STEP=360/N, RO=470, RI=392, RM=431, HUB=95;
 const SP0=374, SPL=(SP0-(HUB+10))/5;
 const nodes={};
-const rad=d=>d*Math.PI/180;
 const pol=(r,a)=>[500+r*Math.cos(rad(a)),500+r*Math.sin(rad(a))];
-for(let j=0;j<N;j++){const k=Math.floor(j/7),m=j%7;let t,cat;if(m===0){t='hq';cat=k}else if(m===3||m===6){t='again';cat=-1}else{t='cat';cat=(k+m)%6}
+for(let j=0;j<N;j++){const k=Math.floor(j/7),m=j%7;let t,cat;if(m===0){t=k%2?'again':'duel';cat=-1}else{t='cat';cat=(k+m)%6}
  const [x,y]=pol(RM,j*STEP-90);nodes['r'+j]={id:'r'+j,t,cat,x,y,adj:['r'+((j+1)%N),'r'+((j+N-1)%N)]}}
 for(let k=0;k<6;k++)for(let i=1;i<=5;i++){const [x,y]=pol(SP0-SPL*(i-.5),k*60-90);nodes[`s${k}_${i}`]={id:`s${k}_${i}`,t:'cat',cat:(k+i)%6,x,y,adj:[]}}
 nodes.h={id:'h',t:'hub',cat:-1,x:500,y:500,adj:[]};
@@ -40,6 +44,7 @@ function boardSVG(){
  <radialGradient id="velvet" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3a2a8c"/><stop offset="1" stop-color="#140f45"/></radialGradient>
  <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#eadcb8"/></linearGradient>
  ${CATS.map((c,i)=>`<linearGradient id="c${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></linearGradient>`).join('')}
+ <linearGradient id="duelg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset="1" stop-color="#7a0b2a"/></linearGradient>
  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs>`;
  s+=`<circle cx="500" cy="500" r="${RO+22}" fill="url(#gold)" filter="url(#sh)"/><circle cx="500" cy="500" r="${RO+12}" fill="#1a1238"/><circle cx="500" cy="500" r="${RI-4}" fill="url(#velvet)"/>`;
  // motif décoratif
@@ -47,15 +52,15 @@ function boardSVG(){
  s+=`<circle cx="500" cy="500" r="300" fill="none" stroke="#ffd66b" stroke-opacity=".15" stroke-width="2" stroke-dasharray="4 10"/>`;
  // anneau
  for(let j=0;j<N;j++){const n=nodes['r'+j];const a0=j*STEP-90-STEP/2+.5,a1=j*STEP-90+STEP/2-.5;const [x0,y0]=pol(RO,a0),[x1,y1]=pol(RO,a1),[x2,y2]=pol(RI,a1),[x3,y3]=pol(RI,a0);
-  const fill=n.t==='again'?'url(#cream)':`url(#c${n.cat})`;
+  const fill=n.cat<0?'#1a1238':`url(#c${n.cat})`;
   s+=`<path data-n="${n.id}" d="M${x0} ${y0}A${RO} ${RO} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${RI} ${RI} 0 0 0 ${x3} ${y3}Z" fill="${fill}" stroke="#1a1238" stroke-width="2"/>`;
   if(n.t==='cat')s+=`<g transform="translate(${n.x-11} ${n.y-11}) scale(.92)" opacity=".85" pointer-events="none"><path d="${ICP[CATS[n.cat].k]}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  if(n.t==='again')s+=`<g transform="translate(${n.x} ${n.y})" pointer-events="none"><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#fff" stroke="#1a1433" stroke-width="2.5"/><circle cx="-7" cy="-7" r="3" fill="#1a1433"/><circle cx="7" cy="7" r="3" fill="#1a1433"/><circle cx="0" cy="0" r="3" fill="#1a1433"/></g>`;}
+}
  // rayons
  for(let k=0;k<6;k++){const a=k*60-90;
   for(let i=1;i<=5;i++){const n=nodes[`s${k}_${i}`];s+=`<rect data-n="${n.id}" x="${n.x-27}" y="${n.y-SPL/2+2}" width="54" height="${SPL-4}" rx="9" fill="url(#c${n.cat})" stroke="#1a1238" stroke-width="2" transform="rotate(${a+90} ${n.x} ${n.y})"/><g transform="translate(${n.x-11} ${n.y-11}) scale(.92)" opacity=".85" pointer-events="none"><path d="${ICP[CATS[n.cat].k]}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`}}
  // QG gemmes
- for(let k=0;k<6;k++){const n=nodes['r'+7*k];s+=`<g data-n="${n.id}" filter="url(#sh)"><circle cx="${n.x}" cy="${n.y}" r="50" fill="url(#gold)"/><circle cx="${n.x}" cy="${n.y}" r="42" fill="url(#c${k})"/><g transform="translate(${n.x-30} ${n.y-31}) scale(.6)" pointer-events="none">${gem('#fff',CATS[k].d,100).replace(/<svg[^>]*>|<\/svg>/g,'')}</g></g>`}
+ for(let k=0;k<6;k++){const n=nodes['r'+7*k];const duel=n.t==='duel';s+=`<g data-n="${n.id}" filter="url(#sh)"><circle cx="${n.x}" cy="${n.y}" r="50" fill="url(#gold)"/><circle cx="${n.x}" cy="${n.y}" r="42" fill="${duel?'url(#duelg)':'url(#cream)'}"/>`+(duel?`<g transform="translate(${n.x-20} ${n.y-22}) scale(1.7)"><path d="${SWORD}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g><text x="${n.x}" y="${n.y+33}" text-anchor="middle" font-family="M" font-weight="900" font-size="12" fill="#fff">DUEL</text>`:`<g transform="translate(${n.x} ${n.y-4})"><rect x="-19" y="-19" width="38" height="38" rx="9" fill="#fff" stroke="#1a1433" stroke-width="3"/><circle cx="-9" cy="-9" r="4" fill="#1a1433"/><circle cx="9" cy="9" r="4" fill="#1a1433"/><circle r="4" fill="#1a1433"/></g><text x="${n.x}" y="${n.y+33}" text-anchor="middle" font-family="M" font-weight="900" font-size="11" fill="#1a1433">RELANCE</text>`)+`</g>`}
  // centre
  s+=`<g data-n="h" filter="url(#sh)"><circle cx="500" cy="500" r="${HUB+6}" fill="url(#gold)"/><circle cx="500" cy="500" r="${HUB-8}" fill="#1a1238"/>`;
  CATS.forEach((c,i)=>{const a0=i*60-90-30+3,a1=i*60-90+30-3;const ro=HUB-12,ri=HUB-26;const [x0,y0]=pol(ro,a0),[x1,y1]=pol(ro,a1),[x2,y2]=pol(ri,a1),[x3,y3]=pol(ri,a0);s+=`<path d="M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z" fill="${c.c}"/>`});
@@ -78,8 +83,8 @@ function pickQ(k){let used=LS.get('used',{});let u=used[k]||[];if(u.length>=Q[k]
 function home(){
  const can=G&&!G.winner;
  app.innerHTML=`<div class="scr"><div class="logo">${LOGO}<h1>QUIZ ROYAL</h1></div>
- <div class="tag">Le quiz des six gemmes</div>
- <div class="gemsrow" style="margin-bottom:16px">${CATS.map(c=>`<span>${gem(c.c,c.d,18)}${esc(c.n)}</span>`).join('')}</div>
+ <div class="tag">Le quiz des six couleurs</div>
+ <div class="gemsrow" style="margin-bottom:16px">${CATS.map(c=>`<span><i style="width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(${c.c},${c.d})">${ic(c.k,13)}</i>${esc(c.n)}</span>`).join('')}</div>
  <div class="grow"></div>
  ${can?`<button class="big" id="resume">Reprendre</button><button class="ghost" id="new">Nouvelle partie</button>`:`<button class="big" id="new">Jouer</button>`}
  <div class="row2" style="margin-top:10px"><button class="ghost" id="rules">Règles</button><button class="ghost" id="info">${Object.values(Q).reduce((a,b)=>a+b.length,0)} questions</button></div>
@@ -96,8 +101,8 @@ function setup(){
  <div class="chips">${P.map((n,i)=>`<div class="chip"><div class="pawn" style="background:${PCOL[i]}">${esc(n[0].toUpperCase())}</div>${esc(n)}<button class="x" data-i="${i}">✕</button></div>`).join('')}</div>
  ${P.length<2?'<div class="muted" style="margin-top:10px">Ajoute au moins 2 joueurs.</div>':''}</div>
  <div class="panel"><div class="lbl"><span>Durée</span></div><div class="seg">
- <button data-n="6" class="${settings.need===6?'on':''}">Classique<small>Les 6 gemmes · ~45 min</small></button>
- <button data-n="3" class="${settings.need===3?'on':''}">Rapide<small>3 gemmes · ~20 min</small></button></div></div>
+ <button data-n="6" class="${settings.need===6?'on':''}">Classique<small>Les 6 parts · ~45 min</small></button>
+ <button data-n="3" class="${settings.need===3?'on':''}">Rapide<small>3 parts · ~20 min</small></button></div></div>
  <div class="grow"></div>
  <button class="big" id="go" ${P.length<2?'disabled':''}>Commencer</button><button class="ghost" id="back">Retour</button></div>`;
  const inp=$('#nm');
@@ -113,36 +118,37 @@ function setup(){
 let busy=false, targets=null;
 function game(){
  busy=false;targets=null;
- app.innerHTML=`<div class="game"><div class="pbar" id="pbar"></div><div class="boardwrap"><svg id="board" viewBox="0 0 1000 1000">${boardSVG()}</svg><div class="legend">${CATS.map(c=>`<span><i style="background:linear-gradient(${c.c},${c.d})">${ic(c.k,14)}</i>${esc(c.n)}</span>`).join('')}<span><i style="background:#fff8e6;color:#1a1433;font-weight:900">⚄</i>Rejoue</span></div></div><div class="dock" id="dock"></div></div>`;
+ app.innerHTML=`<div class="game"><div class="pbar" id="pbar"></div><div class="boardwrap"><svg id="board" viewBox="0 0 1000 1000">${boardSVG()}</svg><div class="legend">${CATS.map(c=>`<span><i style="background:linear-gradient(${c.c},${c.d})">${ic(c.k,14)}</i>${esc(c.n)}</span>`).join('')}<span><i style="background:#fff8e6;color:#1a1433;font-weight:900">⚄</i>Relance</span><span><i style="background:linear-gradient(#ff4d6d,#7a0b2a)">${ic2(SWORD,14)}</i>Duel</span></div></div><div class="dock" id="dock"></div></div>`;
  $('#board').addEventListener('click',onBoard);
  renderAll();
  if(G.phase==='question'&&G.q)showQ();
- else if(G.phase==='move'){G.phase='roll';save();renderAll()}
+ else if(G.phase==='next')nextPlayer();
+ else if(G.phase==='move'||G.phase==='pick'){G.phase='roll';save();renderAll()}
 }
 function renderAll(){renderBar();renderPawns();renderDock()}
 function renderBar(){
- $('#pbar').innerHTML=G.players.map((p,i)=>`<div class="pc ${i===G.cur?'on':''}"><div class="pawn" style="background:${p.c}">${esc(p.n[0].toUpperCase())}</div><div><b>${esc(p.n)}</b><div class="gs">${p.gems.map((g,k)=>`<i class="${g?'on':''}" style="${g?`background:${CATS[k].c};color:${CATS[k].c}`:''}"></i>`).join('')}</div></div></div>`).join('');
+ $('#pbar').innerHTML=G.players.map((p,i)=>`<div class="pc ${i===G.cur?'on':''}"><div class="pawn" style="background:${p.c}">${esc(p.n[0].toUpperCase())}</div><div><b>${esc(p.n)}</b><div class="gs">${pie(p.gems,18)}<span>${gemsOf(p)}/${G.need}</span></div></div></div>`).join('');
  const on=$('#pbar .on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
 }
 const OFF=[[0,0],[-16,-12],[16,12],[16,-12],[-16,12],[0,18]];
-function pawnXY(i,pos){const n=nodes[pos||G.players[i].pos];const same=G.players.map((p,j)=>j).filter(j=>G.players[j].pos===(pos||G.players[i].pos));const o=same.length>1?OFF[same.indexOf(i)%6]:[0,0];return [n.x+o[0],n.y+o[1]]}
+function pawnXY(i,pos){const P=pos||G.players[i].pos;const n=nodes[P];const same=G.players.map((p,j)=>j).filter(j=>j===i||G.players[j].pos===P);const o=same.length>1?OFF[same.indexOf(i)%6]:[0,0];return [n.x+o[0],n.y+o[1]]}
 function renderPawns(){
  const g=$('#pawns');
  // le joueur actif est dessiné en dernier (au-dessus)
  const order=G.players.map((p,i)=>i).filter(i=>i!==G.cur).concat([G.cur]);
  g.innerHTML=order.map(i=>{const p=G.players[i];const [x,y]=pawnXY(i);return `<g class="pw" id="pw${i}" style="transform:translate(${x}px,${y}px);transition:transform .17s ease-out">
  <ellipse cx="0" cy="26" rx="24" ry="7" fill="#000" opacity=".35"/>
- ${p.gems.map((v,k)=>{const a=rad(k*60-90);return `<circle cx="${Math.cos(a)*29}" cy="${Math.sin(a)*29}" r="6.5" fill="${v?CATS[k].c:'#1a1238'}" stroke="#fff" stroke-width="2"/>`}).join('')}
- <circle r="23" fill="${p.c}" stroke="${i===G.cur?'#ffd66b':'#fff'}" stroke-width="${i===G.cur?6:4}"/>
- <text y="9" text-anchor="middle" font-family="M" font-weight="900" font-size="25" fill="#fff">${esc(p.n[0].toUpperCase())}</text></g>`}).join('');
+ <circle r="27" fill="${p.c}" stroke="${i===G.cur?'#ffd66b':'#fff'}" stroke-width="${i===G.cur?6:4}"/><circle r="20" fill="#fff8e6"/>${pieP(p.gems,18,0,0,'#d9cfb8')}
+ <circle cx="21" cy="-21" r="12" fill="${p.c}" stroke="#fff" stroke-width="3"/><text x="21" y="-16.5" text-anchor="middle" font-family="M" font-weight="900" font-size="13" fill="#fff">${esc(p.n[0].toUpperCase())}</text></g>`}).join('');
 }
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const dieHTML=v=>`<div class="die" id="die">${[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${(PIPS[v]||[]).includes(i)?'v':''}"></i>`).join('')}</div>`;
+const face=v=>v===6?`<svg viewBox="0 0 40 40" style="grid-area:1/1/4/4;width:100%;height:100%"><path d="M20 5L36 34H4Z" fill="#ffd66b" stroke="#1a1433" stroke-width="3.5" stroke-linejoin="round"/></svg>`:[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${(PIPS[v]||[]).includes(i)?'v':''}"></i>`).join('');
+const dieHTML=v=>`<div class="die" id="die">${face(v)}</div>`;
 function renderDock(){
  const p=cur();const d=$('#dock');
  let main,hint;
- if(G.phase==='roll'){main=dieHTML(G.die||5)+`<button class="big" id="roll" style="width:auto;flex:none;padding:0 20px;height:56px">Lancer</button>`;hint=canFinal(p)?'👑 Rejoins le centre pour la question finale !':(p.pos==='h'&&G.turns<G.players.length?'Tout le monde part du centre.':'Lance le dé et choisis ta case.')}
- else if(G.phase==='pick'){main=dieHTML(G.die);hint='Touche une case dorée pour avancer de '+G.die+'.'}
+ if(G.phase==='roll'){main=dieHTML(G.die||5)+`<button class="big" id="roll" style="width:auto;flex:none;padding:0 20px;height:56px">Lancer</button>`;hint=canFinal(p)?'👑 Camembert complet : rejoins le centre pour la question finale !':(p.pos==='h'&&G.turns<G.players.length?'Tout le monde part du centre.':'Lance le dé et choisis ta case.')}
+ else if(G.phase==='pick'){main=dieHTML(G.die);hint=G.die===6?'Triangle ! Touche la case de ton choix, n’importe où.':'Touche une case dorée pour avancer de '+G.die+'.'}
  else {main=dieHTML(G.die);hint='…'}
  d.innerHTML=`<div class="row"><div class="pawn" style="background:${p.c};width:44px;height:44px;font-size:18px">${esc(p.n[0].toUpperCase())}</div><div class="who"><small>À toi de jouer</small><b>${esc(p.n)}</b></div>${main}</div>
  <div class="hint">${hint}</div>
@@ -153,12 +159,13 @@ function renderDock(){
 }
 function roll(){
  if(busy)return;busy=true;
- const v=1+Math.floor(Math.random()*6);
+ const v=1+Math.floor(Math.random()*6); // 6 = triangle
  let t=0;const d=$('#die');d.classList.add('roll');
- const iv=setInterval(()=>{const f=1+Math.floor(Math.random()*6);d.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('v',PIPS[f].includes(i)));if(++t>7){clearInterval(iv);G.die=v;d.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('v',PIPS[v].includes(i)));setTimeout(()=>{busy=false;G.phase='pick';save();computeTargets();renderDock()},250)}},60);
+ const iv=setInterval(()=>{d.innerHTML=face(1+Math.floor(Math.random()*6));if(++t>7){clearInterval(iv);G.die=v;d.innerHTML=face(v);if(v===6)banner('Triangle : où tu veux !');setTimeout(()=>{busy=false;G.phase='pick';save();computeTargets();renderDock()},250)}},60);
 }
 function paths(start,len){const res={};const walk=(id,path)=>{if(path.length===len+1){if(!res[id])res[id]=path.slice();return}for(const nb of nodes[id].adj){if(path.includes(nb))continue;path.push(nb);walk(nb,path);path.pop()}};walk(start,[start]);return res}
 function computeTargets(){
+ if(G.die===6){targets={};for(const id in nodes)if(id!==cur().pos)targets[id]=[cur().pos,id];$('#tg').innerHTML='';return}
  targets=paths(cur().pos,G.die);
  const tg=$('#tg');
  tg.innerHTML=`<circle cx="500" cy="500" r="${RO+12}" fill="#05061a" opacity=".55" pointer-events="none"/>`+Object.keys(targets).map(id=>{const n=nodes[id];const r=n.t==='hq'||n.t==='hub'?(n.t==='hub'?70:52):30;return `<circle cx="${n.x}" cy="${n.y}" r="${r+6}" fill="none" stroke="#fff" stroke-width="5" pointer-events="none"/><circle class="tgt" cx="${n.x}" cy="${n.y}" r="${r}" fill="#ffd66b" fill-opacity=".55" stroke="#ffd66b" stroke-width="8" pointer-events="none"/><circle data-t="${id}" cx="${n.x}" cy="${n.y}" r="${Math.max(r,40)}" fill="transparent"/>`}).join('');
@@ -169,7 +176,7 @@ function onBoard(e){
  // touche : case cible la plus proche du doigt
  const svg=$('#board');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());
  let best=null,bd=1e9;for(const id in targets){const n=nodes[id];const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;best=id}}
- const lim=nodes[best]&&nodes[best].t==='hub'?110:62;
+ const lim=nodes[best]&&nodes[best].t==='hub'?110:(G.die===6?45:62);
  if(best&&bd<lim)move(targets[best]);
 }
 function move(path){
@@ -181,11 +188,12 @@ function move(path){
 }
 function land(){
  const p=cur();const n=nodes[p.pos];
- if(n.t==='again'){banner('Rejoue !');G.phase='roll';save();renderDock();return}
+ if(n.t==='again'){banner('Relance !');G.phase='roll';save();renderDock();return}
+ if(n.t==='duel'){duelPick();return}
  if(n.t==='hub'){
   if(canFinal(p)){chooseCat(true);return}
   chooseCat(false);return}
- ask(n.cat,n.t==='hq'&&!p.gems[n.cat]?'gem':'');
+ ask(n.cat,'');
 }
 function chooseCat(final){
  const p=cur();
@@ -194,7 +202,7 @@ function chooseCat(final){
  ov.innerHTML=`<div class="qc" style="background:linear-gradient(#2b1d6e,#141546);color:#fff"><div class="qb center">
  <svg viewBox="-70 -60 140 110" width="90" height="70"><defs><linearGradient id="gold2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66b"/><stop offset="1" stop-color="#b88412"/></linearGradient></defs>${CROWN.replace(/url\(#gold\)/g,'url(#gold2)')}</svg>
  <div style="font:22px R;color:#ffd66b;margin:6px 0">${final?'Question finale':'Le Trône'}</div>
- <div class="muted">${final?`${esc(p.n)} a ${G.need===6?'toutes les':G.need} gemmes !<br><b>${esc(others.join(', '))}</b> choisissent la catégorie. Bonne réponse = victoire.`:`${esc(p.n)}, choisis ta catégorie.`}</div>
+ <div class="muted">${final?`${esc(p.n)} a ${G.need===6?'toutes les':G.need} parts !<br><b>${esc(others.join(', '))}</b> choisissent la catégorie. Bonne réponse = victoire.`:`${esc(p.n)}, choisis ta catégorie.`}</div>
  <div class="cats6">${CATS.map((c,i)=>`<button data-k="${i}" style="background:linear-gradient(${c.c},${c.d})">${ic(c.k,20)}${esc(c.n)}</button>`).join('')}</div></div></div>`;
  document.body.appendChild(ov);
  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ov.remove();ask(+b.dataset.k,final?'final':'')});
@@ -203,34 +211,55 @@ function ask(cat,kind){
  const q=pickQ(CATS[cat].k);
  G.phase='question';G.q={cat,kind,q,shown:false};save();showQ();
 }
-function readerName(){const n=G.players.length;return G.players[(G.cur+1)%n].n}
+function readerName(){const n=G.players.length;if(G.q&&G.q.duel){const o=G.players.map((x,i)=>i).filter(i=>i!==G.cur&&i!==G.q.duel.opp);return o.length?G.players[o[0]].n:''}return G.players[(G.cur+1)%n].n}
 function showQ(){
  const {cat,kind,q}=G.q;const c=CATS[cat];const p=cur();
  document.querySelectorAll('.ov').forEach(o=>o.remove());
  const ov=document.createElement('div');ov.className='ov';
- const tag=kind==='gem'?`Gemme en jeu : ${c.gem}`:kind==='final'?'👑 Question finale':'Question';
- ov.innerHTML=`<div class="qc"><div class="qh" style="background:linear-gradient(135deg,${c.c},${c.d})">${gem('#fff',c.d,40)}<div><b>${esc(c.n)}</b><small>${esc(tag)}</small></div></div>
- <div class="qb"><div class="rd">Lu à voix haute par <b>${esc(readerName())}</b> · ${esc(p.n)} répond</div>
+ const du=G.q.duel;const has=p.gems[cat];
+ const tag=du?`⚔ Duel : ${p.n} contre ${G.players[du.opp].n}`:kind==='final'?'👑 Question finale':(has?'Part déjà obtenue':'Part en jeu : '+c.n);
+ ov.innerHTML=`<div class="qc"><div class="qh" style="background:linear-gradient(135deg,${c.c},${c.d})">${ic(c.k,38)}<div><b>${esc(c.n)}</b><small>${esc(tag)}</small></div></div>
+ <div class="qb"><div class="rd">${du?(readerName()?`Lu par <b>${esc(readerName())}</b> · `:'Lisez la question à voix haute · ')+'le premier qui donne la bonne réponse gagne !':`Lu à voix haute par <b>${esc(readerName())}</b> · ${esc(p.n)} répond`}</div>
  <p class="q">${esc(q[0])}</p><div id="qa"></div></div></div>`;
  document.body.appendChild(ov);
  const qa=ov.querySelector('#qa');
- const reveal=()=>{G.q.shown=true;save();qa.innerHTML=`<div class="ans"><small>RÉPONSE</small>${esc(q[1])}</div><div class="okno"><button class="no" id="no">✗ Mauvaise</button><button class="ok" id="ok">✓ Bonne</button></div>`;
-  qa.querySelector('#ok').onclick=()=>{ov.remove();answer(true)};qa.querySelector('#no').onclick=()=>{ov.remove();answer(false)}};
+ const reveal=()=>{G.q.shown=true;save();qa.innerHTML=`<div class="ans"><small>RÉPONSE</small>${esc(q[1])}</div>`+(du?`<div class="okno"><button class="ok" data-w="${G.cur}" style="background:${p.c}">${esc(p.n)} gagne</button><button class="ok" data-w="${du.opp}" style="background:${G.players[du.opp].c}">${esc(G.players[du.opp].n)} gagne</button></div><button class="ghost" data-w="-1" style="background:#1a14330d;color:#1a1433;border-color:#1a143322">Personne</button>`:`<div class="okno"><button class="no" id="no">✗ Mauvaise</button><button class="ok" id="ok">✓ Bonne</button></div>`);
+  if(du)qa.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ov.remove();duelEnd(+b.dataset.w)});
+  else{qa.querySelector('#ok').onclick=()=>{ov.remove();answer(true)};qa.querySelector('#no').onclick=()=>{ov.remove();answer(false)}}};
  if(G.q.shown)reveal();
  else{qa.innerHTML=`<button class="see" id="see">Voir la réponse</button><button class="ghost" id="other" style="background:#1a14330d;color:#6b5f8a;border-color:#1a143322;height:42px;font-size:13px">Question déjà connue ? En tirer une autre</button>`;
   qa.querySelector('#see').onclick=reveal;qa.querySelector('#other').onclick=()=>{G.q.q=pickQ(c.k);save();showQ()}}
 }
+function gain(p,cat,txt){p.gems[cat]=1;save();renderBar();renderPawns();burst(CATS[cat].c);banner(txt||('Part '+CATS[cat].n+' !'));
+ if(canFinal(p))setTimeout(()=>toast('👑 '+p.n+' peut aller au centre pour la question finale !'),1500)}
 function answer(ok){
  const p=cur();const {cat,kind}=G.q;G.q=null;
  if(ok){
   if(kind==='final'){G.winner=G.cur;G.phase='end';save();return win()}
-  if(kind==='gem'){p.gems[cat]=1;save();renderBar();renderPawns();burst(CATS[cat].c);banner(CATS[cat].gem+' gagné !');
-   if(canFinal(p))setTimeout(()=>toast('👑 Direction le centre pour la question finale !'),1500)}
-  else banner('Bonne réponse !');
-  G.phase='roll';save();renderDock();
- }else{
-  banner(kind==='final'?'Raté… au prochain tour !':'Dommage !');setTimeout(nextPlayer,900);
- }
+  if(!p.gems[cat])gain(p,cat);else banner('Bonne réponse !');
+ }else banner(kind==='final'?'Raté… au prochain tour !':'Dommage !');
+ G.phase='next';save();setTimeout(nextPlayer,1500);
+}
+function duelPick(){
+ const opps=G.players.map((x,i)=>i).filter(i=>i!==G.cur);
+ if(opps.length===1)return duelStart(opps[0]);
+ const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class="qc" style="background:linear-gradient(#5a0f2a,#1a1238);color:#fff"><div class="qb center"><svg viewBox="0 0 24 24" width="64" height="64"><path d="${SWORD}" fill="none" stroke="#ffd66b" stroke-width="2.4" stroke-linecap="round"/></svg>
+ <div style="font:24px R;color:#ffd66b;margin:6px 0">Duel !</div><div class="muted">${esc(cur().n)}, choisis ton adversaire.<br>Le gagnant vole une part à l’autre.</div>
+ <div class="cats6">${opps.map(i=>`<button data-o="${i}" style="background:${G.players[i].c}">${pie(G.players[i].gems,22)}${esc(G.players[i].n)}</button>`).join('')}</div></div></div>`;
+ document.body.appendChild(ov);
+ ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ov.remove();duelStart(+b.dataset.o)});
+}
+function duelStart(opp){const cat=Math.floor(Math.random()*6);G.phase='question';G.q={cat,kind:'duel',q:pickQ(CATS[cat].k),shown:false,duel:{opp}};save();showQ()}
+function duelEnd(w){
+ const {cat,duel}=G.q;G.q=null;
+ if(w<0)banner('Égalité, personne ne gagne');
+ else{const W=G.players[w],L=G.players[w===G.cur?duel.opp:G.cur];
+  let st=[...Array(6).keys()].filter(k=>L.gems[k]&&!W.gems[k]);
+  if(st.length){const k=st.includes(cat)?cat:st[Math.floor(Math.random()*st.length)];L.gems[k]=0;gain(W,k,W.n+' vole '+CATS[k].n+' !')}
+  else if(!W.gems[cat])gain(W,cat,W.n+' gagne '+CATS[cat].n+' !');
+  else banner(W.n+' gagne le duel !')}
+ G.phase='next';save();setTimeout(nextPlayer,1600);
 }
 function nextPlayer(){G.cur=(G.cur+1)%G.players.length;G.turns++;G.phase='roll';G.q=null;save();renderAll();setTimeout(()=>banner('À '+cur().n+' !'),150)}
 function win(){
@@ -238,7 +267,7 @@ function win(){
  const rank=G.players.slice().sort((a,b)=>gemsOf(b)-gemsOf(a));
  app.innerHTML=`<div class="scr win"><div class="logo">${LOGO}</div><div class="tag" style="margin:4px 0">Victoire royale</div><h2>${esc(w.n)}</h2>
  <div class="muted">remporte la couronne !</div>
- <div class="panel" style="margin-top:18px;text-align:left">${rank.map(p=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><div class="pawn" style="background:${p.c}">${esc(p.n[0].toUpperCase())}</div><b style="flex:1">${esc(p.n)}</b><span style="display:flex;gap:2px">${p.gems.map((g,k)=>g?gem(CATS[k].c,CATS[k].d,20):'').join('')}</span></div>`).join('')}</div>
+ <div class="panel" style="margin-top:18px;text-align:left">${rank.map(p=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><div class="pawn" style="background:${p.c}">${esc(p.n[0].toUpperCase())}</div><b style="flex:1">${esc(p.n)}</b>${pie(p.gems,34)}</div>`).join('')}</div>
  <div class="grow"></div><button class="big" id="again">Rejouer</button><button class="ghost" id="hm">Accueil</button></div>`;
  $('#again').onclick=()=>{settings.players=G.players.map(p=>p.n);LS.set('set',settings);setup()};
  $('#hm').onclick=home;
@@ -250,13 +279,14 @@ function rules(){
  const sh=document.createElement('div');sh.className='sheet';
  sh.innerHTML=`<div class="box"><h3>Règles</h3><ul>
  <li>Chacun part du <b>Trône</b> (le centre). À ton tour, lance le dé et avance <b>exactement</b> du nombre de cases, dans la direction de ton choix (sans revenir sur tes pas).</li>
+ <li>Le dé va de <b>1 à 5</b>. Face <b>triangle</b> : tu vas sur la case de ton choix, n’importe où.</li>
  <li>La couleur de la case donne la catégorie. Le joueur suivant <b>lit la question à voix haute</b>, tu réponds, puis il affiche la réponse et juge.</li>
- <li><b>Bonne réponse → tu rejoues.</b> Mauvaise → au suivant.</li>
- <li>Les grandes cases rondes sont les <b>Joyaux</b> : réponds juste dessus pour gagner la gemme de cette couleur.</li>
- <li>Case <b>dé</b> : relance gratuitement.</li>
- <li>Au Trône sans toutes tes gemmes : tu choisis la catégorie.</li>
- <li>Quand tu as tes gemmes (6 en Classique, 3 en Rapide), retourne au Trône : <b>les autres choisissent la catégorie</b> de la question finale. Bonne réponse = <b>victoire</b> !</li></ul>
- <p class="muted">Catégories : ${CATS.map(c=>`${c.n} (${c.gem})`).join(', ')}.</p>
+ <li><b>Bonne réponse → tu gagnes la part de cette couleur</b> (si tu ne l’as pas déjà). Ensuite, c’est au joueur suivant.</li>
+ <li>Case <b>Relance</b> : tu relances le dé.</li>
+ <li>Case <b>Duel</b> : choisis un adversaire. Une question est lue, le premier qui donne la bonne réponse gagne et <b>vole une part</b> à l’autre.</li>
+ <li>Au Trône sans toutes tes parts : tu choisis la catégorie.</li>
+ <li>Quand ton camembert est complet (6 parts en Classique, 3 en Rapide), retourne au Trône : <b>les autres choisissent la catégorie</b> de la question finale. Bonne réponse = <b>victoire</b> !</li></ul>
+ <p class="muted">Catégories : ${CATS.map(c=>c.n).join(', ')}.</p>
  <button class="big" id="ok">Compris</button></div>`;
  document.body.appendChild(sh);sh.querySelector('#ok').onclick=()=>sh.remove();sh.onclick=e=>{if(e.target===sh)sh.remove()};
 }
