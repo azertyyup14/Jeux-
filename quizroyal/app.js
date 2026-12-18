@@ -29,42 +29,45 @@ const CROWN=`<path d="M-46 22L-56-26L-26 -2L0-40L26-2L56-26L46 22Z" fill="url(#g
 const LOGO=`<svg viewBox="-130 -110 260 220"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66b"/><stop offset="1" stop-color="#b88412"/></linearGradient></defs><circle cx="0" cy="34" r="74" fill="url(#gold)"/><circle cx="0" cy="34" r="66" fill="#fff8e6"/>${pieP([1,1,1,1,1,1],60,0,34)}<g transform="translate(0 -48) scale(1.05)">${CROWN}</g></svg>`;
 
 /* ---------- plateau ---------- */
-const N=42, STEP=360/N, RO=470, RI=392, RM=431, HUB=95;
-const SP0=374, SPL=(SP0-(HUB+10))/5;
+const N=36, STEP=360/N, RO=486, RI=372, RM=429, HUB=122, NSP=4;
+const SP0=364, SPL=(SP0-(HUB+6))/NSP;
 const nodes={};
 const pol=(r,a)=>[500+r*Math.cos(rad(a)),500+r*Math.sin(rad(a))];
-for(let j=0;j<N;j++){const k=Math.floor(j/7),m=j%7;let t,cat;if(m===0){t=k%2?'again':'duel';cat=-1}else{t='cat';cat=(k+m)%6}
+for(let j=0;j<N;j++){const k=Math.floor(j/6),m=j%6;let t,cat;if(m===0){t=k%2?'again':'duel';cat=-1}else{t='cat';cat=(k+m)%6}
  const [x,y]=pol(RM,j*STEP-90);nodes['r'+j]={id:'r'+j,t,cat,x,y,adj:['r'+((j+1)%N),'r'+((j+N-1)%N)]}}
-for(let k=0;k<6;k++)for(let i=1;i<=5;i++){const [x,y]=pol(SP0-SPL*(i-.5),k*60-90);nodes[`s${k}_${i}`]={id:`s${k}_${i}`,t:'cat',cat:(k+i)%6,x,y,adj:[]}}
+for(let k=0;k<6;k++)for(let i=1;i<=NSP;i++){const [x,y]=pol(SP0-SPL*(i-.5),k*60-90);nodes[`s${k}_${i}`]={id:`s${k}_${i}`,t:'cat',cat:(k+i)%6,x,y,adj:[]}}
 nodes.h={id:'h',t:'hub',cat:-1,x:500,y:500,adj:[]};
-for(let k=0;k<6;k++){const hq='r'+(7*k);nodes[hq].adj.push(`s${k}_1`);for(let i=1;i<=5;i++){const n=nodes[`s${k}_${i}`];n.adj.push(i===1?hq:`s${k}_${i-1}`);n.adj.push(i===5?'h':`s${k}_${i+1}`)}nodes.h.adj.push(`s${k}_5`)}
-
+for(let k=0;k<6;k++){const hq='r'+(6*k);nodes[hq].adj.push(`s${k}_1`);for(let i=1;i<=NSP;i++){const n=nodes[`s${k}_${i}`];n.adj.push(i===1?hq:`s${k}_${i-1}`);n.adj.push(i===NSP?'h':`s${k}_${i+1}`)}nodes.h.adj.push(`s${k}_${NSP}`)}
+const icoTile=(k,x,y,sc)=>`<g transform="translate(${x-12*sc} ${y-12*sc}) scale(${sc})" pointer-events="none"><path d="${ICP[k]}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 .8)"/><path d="${ICP[k]}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 function boardSVG(){
  let s=`<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66b"/><stop offset="1" stop-color="#b88412"/></linearGradient>
- <radialGradient id="velvet" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3a2a8c"/><stop offset="1" stop-color="#140f45"/></radialGradient>
+ <radialGradient id="velvet" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#3b2b8f"/><stop offset="1" stop-color="#17114c"/></radialGradient>
+ <linearGradient id="table" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241a5e"/><stop offset="1" stop-color="#120d3a"/></linearGradient>
  <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#eadcb8"/></linearGradient>
- ${CATS.map((c,i)=>`<linearGradient id="c${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></linearGradient>`).join('')}
  <linearGradient id="duelg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset="1" stop-color="#7a0b2a"/></linearGradient>
- <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs>`;
- s+=`<circle cx="500" cy="500" r="${RO+22}" fill="url(#gold)" filter="url(#sh)"/><circle cx="500" cy="500" r="${RO+12}" fill="#1a1238"/><circle cx="500" cy="500" r="${RI-4}" fill="url(#velvet)"/>`;
- // motif décoratif
- for(let i=0;i<24;i++){const [x,y]=pol(250,i*15);s+=`<circle cx="${x}" cy="${y}" r="3" fill="#ffd66b" opacity=".25"/>`}
- s+=`<circle cx="500" cy="500" r="300" fill="none" stroke="#ffd66b" stroke-opacity=".15" stroke-width="2" stroke-dasharray="4 10"/>`;
- // anneau
- for(let j=0;j<N;j++){const n=nodes['r'+j];const a0=j*STEP-90-STEP/2+.5,a1=j*STEP-90+STEP/2-.5;const [x0,y0]=pol(RO,a0),[x1,y1]=pol(RO,a1),[x2,y2]=pol(RI,a1),[x3,y3]=pol(RI,a0);
-  const fill=n.cat<0?'#1a1238':`url(#c${n.cat})`;
-  s+=`<path data-n="${n.id}" d="M${x0} ${y0}A${RO} ${RO} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${RI} ${RI} 0 0 0 ${x3} ${y3}Z" fill="${fill}" stroke="#1a1238" stroke-width="2"/>`;
-  if(n.t==='cat')s+=`<g transform="translate(${n.x-11} ${n.y-11}) scale(.92)" opacity=".85" pointer-events="none"><path d="${ICP[CATS[n.cat].k]}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-}
+ ${CATS.map((c,i)=>`<radialGradient id="c${i}" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></radialGradient>`).join('')}
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".55"/></filter>
+ <filter id="ts" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".45"/></filter></defs>`;
+ // le plateau carré, comme un vrai jeu de société
+ s+=`<rect x="6" y="20" width="988" height="976" rx="46" fill="#5c3d00"/><rect x="6" y="4" width="988" height="978" rx="46" fill="url(#gold)"/><rect x="16" y="14" width="968" height="958" rx="38" fill="url(#table)"/>`;
+ [[60,60],[940,60],[60,940],[940,940]].forEach(([x,y],i)=>{s+=`<g transform="translate(${x} ${y}) scale(.5)" opacity=".9">${CROWN}</g>`});
+ s+=`<circle cx="500" cy="500" r="${RO+8}" fill="#0c0828" filter="url(#sh)"/><circle cx="500" cy="500" r="${RI-6}" fill="url(#velvet)"/>`;
+ s+=`<circle cx="500" cy="500" r="${RI-22}" fill="none" stroke="#ffd66b" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 9"/>`;
+ // anneau : cases séparées et bordées
+ for(let j=0;j<N;j++){const n=nodes['r'+j];if(n.cat<0)continue;const g=1.1;const a0=j*STEP-90-STEP/2+g,a1=j*STEP-90+STEP/2-g;const ro=RO-4,ri=RI+4;const [x0,y0]=pol(ro,a0),[x1,y1]=pol(ro,a1),[x2,y2]=pol(ri,a1),[x3,y3]=pol(ri,a0);
+  const P=`M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z`;
+  s+=`<path d="${P}" transform="translate(0 7)" fill="${CATS[n.cat].d}" stroke="${CATS[n.cat].d}" stroke-width="4" stroke-linejoin="round" filter="url(#ts)"/><path d="${P}" fill="url(#c${n.cat})" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`;
+  const [h0,k0]=pol(ro-9,a0+1.2),[h1,k1]=pol(ro-9,a1-1.2);s+=`<path d="M${h0} ${k0}A${ro-9} ${ro-9} 0 0 1 ${h1} ${k1}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>`;
+  s+=icoTile(CATS[n.cat].k,n.x,n.y,1.75)}
  // rayons
  for(let k=0;k<6;k++){const a=k*60-90;
-  for(let i=1;i<=5;i++){const n=nodes[`s${k}_${i}`];s+=`<rect data-n="${n.id}" x="${n.x-27}" y="${n.y-SPL/2+2}" width="54" height="${SPL-4}" rx="9" fill="url(#c${n.cat})" stroke="#1a1238" stroke-width="2" transform="rotate(${a+90} ${n.x} ${n.y})"/><g transform="translate(${n.x-11} ${n.y-11}) scale(.92)" opacity=".85" pointer-events="none"><path d="${ICP[CATS[n.cat].k]}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`}}
- // QG gemmes
- for(let k=0;k<6;k++){const n=nodes['r'+7*k];const duel=n.t==='duel';s+=`<g data-n="${n.id}" filter="url(#sh)"><circle cx="${n.x}" cy="${n.y}" r="50" fill="url(#gold)"/><circle cx="${n.x}" cy="${n.y}" r="42" fill="${duel?'url(#duelg)':'url(#cream)'}"/>`+(duel?`<g transform="translate(${n.x-20} ${n.y-22}) scale(1.7)"><path d="${SWORD}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g><text x="${n.x}" y="${n.y+33}" text-anchor="middle" font-family="M" font-weight="900" font-size="12" fill="#fff">DUEL</text>`:`<g transform="translate(${n.x} ${n.y-4})"><rect x="-19" y="-19" width="38" height="38" rx="9" fill="#fff" stroke="#1a1433" stroke-width="3"/><circle cx="-9" cy="-9" r="4" fill="#1a1433"/><circle cx="9" cy="9" r="4" fill="#1a1433"/><circle r="4" fill="#1a1433"/></g><text x="${n.x}" y="${n.y+33}" text-anchor="middle" font-family="M" font-weight="900" font-size="11" fill="#1a1433">RELANCE</text>`)+`</g>`}
+  for(let i=1;i<=NSP;i++){const n=nodes[`s${k}_${i}`];const w=78,h=SPL-9;s+=`<g transform="rotate(${a+90} ${n.x} ${n.y})"><rect x="${n.x-w/2}" y="${n.y-h/2}" width="${w}" height="${h}" rx="12" fill="${CATS[n.cat].d}" transform="translate(${7*Math.cos(rad(-(a+90)+90))} ${7*Math.sin(rad(-(a+90)+90))})" filter="url(#ts)"/><rect x="${n.x-w/2}" y="${n.y-h/2}" width="${w}" height="${h}" rx="12" fill="url(#c${n.cat})" stroke="#fff" stroke-width="4"/><rect x="${n.x-w/2+8}" y="${n.y-h/2+6}" width="${w-16}" height="5" rx="2.5" fill="#fff" opacity=".3"/></g>`+icoTile(CATS[n.cat].k,n.x,n.y,1.55)}}
+ // cases spéciales
+ for(let k=0;k<6;k++){const n=nodes['r'+6*k];const duel=n.t==='duel';s+=`<g filter="url(#sh)"><circle cx="${n.x}" cy="${n.y+8}" r="64" fill="#7a5400"/><circle cx="${n.x}" cy="${n.y}" r="64" fill="url(#gold)"/><circle cx="${n.x}" cy="${n.y}" r="55" fill="${duel?'url(#duelg)':'url(#cream)'}" stroke="#7a5400" stroke-width="2"/>`+(duel?`<g transform="translate(${n.x-24} ${n.y-34}) scale(2)"><path d="${SWORD}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g><text x="${n.x}" y="${n.y+38}" text-anchor="middle" font-family="M" font-weight="900" font-size="17" fill="#fff" letter-spacing="1">DUEL</text>`:`<g transform="translate(${n.x} ${n.y-9})"><rect x="-23" y="-23" width="46" height="46" rx="10" fill="#fff" stroke="#1a1433" stroke-width="3.5"/><circle cx="-11" cy="-11" r="5" fill="#1a1433"/><circle cx="11" cy="11" r="5" fill="#1a1433"/><circle r="5" fill="#1a1433"/></g><text x="${n.x}" y="${n.y+38}" text-anchor="middle" font-family="M" font-weight="900" font-size="14" fill="#1a1433">RELANCE</text>`)+`</g>`}
  // centre
- s+=`<g data-n="h" filter="url(#sh)"><circle cx="500" cy="500" r="${HUB+6}" fill="url(#gold)"/><circle cx="500" cy="500" r="${HUB-8}" fill="#1a1238"/>`;
- CATS.forEach((c,i)=>{const a0=i*60-90-30+3,a1=i*60-90+30-3;const ro=HUB-12,ri=HUB-26;const [x0,y0]=pol(ro,a0),[x1,y1]=pol(ro,a1),[x2,y2]=pol(ri,a1),[x3,y3]=pol(ri,a0);s+=`<path d="M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z" fill="${c.c}"/>`});
- s+=`<g transform="translate(500 504) scale(.95)">${CROWN}</g></g>`;
+ s+=`<g filter="url(#sh)"><circle cx="500" cy="510" r="${HUB}" fill="#7a5400"/><circle cx="500" cy="500" r="${HUB}" fill="url(#gold)"/><circle cx="500" cy="500" r="${HUB-10}" fill="#1a1238"/>`;
+ CATS.forEach((c,i)=>{const a0=i*60-90-30+2.5,a1=i*60-90+30-2.5;const ro=HUB-16,ri=HUB-36;const [x0,y0]=pol(ro,a0),[x1,y1]=pol(ro,a1),[x2,y2]=pol(ri,a1),[x3,y3]=pol(ri,a0);s+=`<path d="M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z" fill="${c.c}"/>`});
+ s+=`<g transform="translate(500 506) scale(1.05)">${CROWN}</g></g>`;
  s+=`<g id="tg"></g><g id="pawns"></g>`;
  return s;
 }
@@ -118,14 +121,17 @@ function setup(){
 let busy=false, targets=null;
 function game(){
  busy=false;targets=null;
- app.innerHTML=`<div class="game"><div class="pbar" id="pbar"></div><div class="boardwrap"><svg id="board" viewBox="0 0 1000 1000">${boardSVG()}</svg><div class="legend">${CATS.map(c=>`<span><i style="background:linear-gradient(${c.c},${c.d})">${ic(c.k,14)}</i>${esc(c.n)}</span>`).join('')}<span><i style="background:#fff8e6;color:#1a1433;font-weight:900">⚄</i>Relance</span><span><i style="background:linear-gradient(#ff4d6d,#7a0b2a)">${ic2(SWORD,14)}</i>Duel</span></div></div><div class="dock" id="dock"></div></div>`;
- $('#board').addEventListener('click',onBoard);
+ app.innerHTML=`<div class="game"><div class="pbar" id="pbar"></div><div class="boardwrap"><div class="bscroll" id="bsc"><svg id="board" viewBox="0 0 1000 1000">${boardSVG()}</svg></div><div class="legend">${CATS.map(c=>`<span><i style="background:linear-gradient(${c.c},${c.d})">${ic(c.k,14)}</i>${esc(c.n)}</span>`).join('')}<span><i style="background:#fff8e6;color:#1a1433;font-weight:900">⚄</i>Relance</span><span><i style="background:linear-gradient(#ff4d6d,#7a0b2a)">${ic2(SWORD,14)}</i>Duel</span></div></div><div class="dock" id="dock"></div></div>`;
+ $('#board').addEventListener('click',onBoard);applyZoom();
  renderAll();
  if(G.phase==='question'&&G.q)showQ();
  else if(G.phase==='next')nextPlayer();
  else if(G.phase==='move'||G.phase==='pick'){G.phase='roll';save();renderAll()}
 }
-function renderAll(){renderBar();renderPawns();renderDock()}
+let zoom=LS.get('zoom',false);
+function applyZoom(){const sc=$('#bsc'),b=$('#board');if(!sc||!b)return;if(zoom){b.style.width=Math.round(sc.clientWidth*1.85)+'px';b.style.maxWidth='none';focusPawn(false)}else{b.style.width='';b.style.maxWidth=''}}
+function focusPawn(smooth){if(!zoom)return;const sc=$('#bsc'),b=$('#board');if(!sc||!G)return;const n=nodes[cur().pos];const w=b.clientWidth;sc.scrollTo({left:n.x/1000*w-sc.clientWidth/2,top:n.y/1000*w-sc.clientHeight/2,behavior:smooth?'smooth':'auto'})}
+function renderAll(){renderBar();renderPawns();renderDock();focusPawn(true)}
 function renderBar(){
  $('#pbar').innerHTML=G.players.map((p,i)=>`<div class="pc ${i===G.cur?'on':''}"><div class="pawn" style="background:${p.c}">${esc(p.n[0].toUpperCase())}</div><div><b>${esc(p.n)}</b><div class="gs">${pie(p.gems,18)}<span>${gemsOf(p)}/${G.need}</span></div></div></div>`).join('');
  const on=$('#pbar .on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
@@ -137,8 +143,10 @@ function renderPawns(){
  // le joueur actif est dessiné en dernier (au-dessus)
  const order=G.players.map((p,i)=>i).filter(i=>i!==G.cur).concat([G.cur]);
  g.innerHTML=order.map(i=>{const p=G.players[i];const [x,y]=pawnXY(i);return `<g class="pw" id="pw${i}" style="transform:translate(${x}px,${y}px);transition:transform .17s ease-out">
- <ellipse cx="0" cy="26" rx="24" ry="7" fill="#000" opacity=".35"/>
- <circle r="27" fill="${p.c}" stroke="${i===G.cur?'#ffd66b':'#fff'}" stroke-width="${i===G.cur?6:4}"/><circle r="20" fill="#fff8e6"/>${pieP(p.gems,18,0,0,'#d9cfb8')}
+ <defs><radialGradient id="pg${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="${p.c}"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>
+ <ellipse cx="3" cy="16" rx="34" ry="22" fill="#000" opacity=".4"/>
+ <circle cy="9" r="29" fill="${p.c}"/><circle cy="9" r="29" fill="#000" opacity=".45"/>
+ <circle r="29" fill="${p.c}"/><circle r="29" fill="url(#pg${i})" stroke="${i===G.cur?'#ffd66b':'#fff'}" stroke-width="${i===G.cur?6:4}"/><circle r="20" fill="#fff8e6"/>${pieP(p.gems,18,0,0,'#d9cfb8')}
  <circle cx="21" cy="-21" r="12" fill="${p.c}" stroke="#fff" stroke-width="3"/><text x="21" y="-16.5" text-anchor="middle" font-family="M" font-weight="900" font-size="13" fill="#fff">${esc(p.n[0].toUpperCase())}</text></g>`}).join('');
 }
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -152,8 +160,9 @@ function renderDock(){
  else {main=dieHTML(G.die);hint='…'}
  d.innerHTML=`<div class="row"><div class="pawn" style="background:${p.c};width:44px;height:44px;font-size:18px">${esc(p.n[0].toUpperCase())}</div><div class="who"><small>À toi de jouer</small><b>${esc(p.n)}</b></div>${main}</div>
  <div class="hint">${hint}</div>
- <div class="tools"><button id="tmenu">Accueil</button><button id="trules">Règles</button><button id="tskip">Passer le tour</button></div>`;
+ <div class="tools"><button id="tmenu">Accueil</button><button id="trules">Règles</button><button id="tzoom">${zoom?'Vue entière':'🔍 Zoom'}</button><button id="tskip">Passer</button></div>`;
  const r=$('#roll');if(r)r.onclick=roll;
+ $('#tzoom').onclick=()=>{zoom=!zoom;LS.set('zoom',zoom);applyZoom();renderDock()};
  $('#tmenu').onclick=()=>{save();home()};$('#trules').onclick=rules;
  $('#tskip').onclick=()=>{if(busy)return;if(confirm('Passer le tour de '+p.n+' ?'))nextPlayer()};
 }
@@ -168,7 +177,7 @@ function computeTargets(){
  if(G.die===6){targets={};for(const id in nodes)if(id!==cur().pos)targets[id]=[cur().pos,id];$('#tg').innerHTML='';return}
  targets=paths(cur().pos,G.die);
  const tg=$('#tg');
- tg.innerHTML=`<circle cx="500" cy="500" r="${RO+12}" fill="#05061a" opacity=".55" pointer-events="none"/>`+Object.keys(targets).map(id=>{const n=nodes[id];const r=n.t==='hq'||n.t==='hub'?(n.t==='hub'?70:52):30;return `<circle cx="${n.x}" cy="${n.y}" r="${r+6}" fill="none" stroke="#fff" stroke-width="5" pointer-events="none"/><circle class="tgt" cx="${n.x}" cy="${n.y}" r="${r}" fill="#ffd66b" fill-opacity=".55" stroke="#ffd66b" stroke-width="8" pointer-events="none"/><circle data-t="${id}" cx="${n.x}" cy="${n.y}" r="${Math.max(r,40)}" fill="transparent"/>`}).join('');
+ tg.innerHTML=`<circle cx="500" cy="500" r="${RO+12}" fill="#05061a" opacity=".55" pointer-events="none"/>`+Object.keys(targets).map(id=>{const n=nodes[id];const r=n.t==='hub'?96:(n.cat<0?62:36);return `<circle cx="${n.x}" cy="${n.y}" r="${r+6}" fill="none" stroke="#fff" stroke-width="5" pointer-events="none"/><circle class="tgt" cx="${n.x}" cy="${n.y}" r="${r}" fill="#ffd66b" fill-opacity=".55" stroke="#ffd66b" stroke-width="8" pointer-events="none"/><circle data-t="${id}" cx="${n.x}" cy="${n.y}" r="${Math.max(r,40)}" fill="transparent"/>`}).join('');
  if(!Object.keys(targets).length){toast('Aucun déplacement possible, relance !');G.phase='roll';save();renderDock()}
 }
 function onBoard(e){
@@ -176,14 +185,14 @@ function onBoard(e){
  // touche : case cible la plus proche du doigt
  const svg=$('#board');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());
  let best=null,bd=1e9;for(const id in targets){const n=nodes[id];const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;best=id}}
- const lim=nodes[best]&&nodes[best].t==='hub'?110:(G.die===6?45:62);
+ const lim=nodes[best]&&nodes[best].t==='hub'?120:(G.die===6?50:70);
  if(best&&bd<lim)move(targets[best]);
 }
 function move(path){
  busy=true;G.phase='move';$('#tg').innerHTML='';renderDock();
  const i=G.cur;let s=1;
  const step=()=>{const id=path[s];const [x,y]=pawnXY(i,id);const el=$('#pw'+i);if(el)el.style.transform=`translate(${x}px,${y-14}px)`;setTimeout(()=>{if(el)el.style.transform=`translate(${x}px,${y}px)`},90);
-  if(++s<path.length)setTimeout(step,200);else setTimeout(()=>{G.players[i].pos=id;save();renderPawns();busy=false;land()},320)};
+  if(++s<path.length)setTimeout(step,200);else setTimeout(()=>{G.players[i].pos=id;save();renderPawns();focusPawn(true);busy=false;land()},320)};
  step();
 }
 function land(){
