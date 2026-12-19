@@ -105,9 +105,16 @@ function card(again){
 
 // ---------- discussion
 function speakOrder(){
- const n=G.players.length; let s=G.first;
- if (!G.players[s].alive || G.players[s].role==='fantome' && G.round===1){ for (let k=1;k<=n;k++){ const j=(G.first+k)%n; if (G.players[j].alive){ s=j; break; } } }
- const o=[]; for (let k=0;k<n;k++){ const j=(s+k)%n; if (G.players[j].alive) o.push(j); } return o;
+ // ordre tiré au hasard à chaque tour (gardé tant que le tour dure)
+ G.orders = G.orders || {};
+ if (!G.orders[G.round]) {
+  const o = G.players.map((p,i)=>i).filter(i=>G.players[i].alive);
+  for (let i=o.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; }
+  // le Fantôme ne commence jamais au premier tour
+  if (G.round===1 && o.length>1 && G.players[o[0]].role==='fantome'){ const k=o.findIndex(i=>G.players[i].role!=='fantome'); if (k>0) [o[0],o[k]]=[o[k],o[0]]; }
+  G.orders[G.round] = o;
+ }
+ return G.orders[G.round].filter(i=>G.players[i].alive);
 }
 function discuss(){
  const o = speakOrder();
