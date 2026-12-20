@@ -28,7 +28,7 @@ const IDS = QUESTIONS.map(qid);
 let S = { players: ls.get('pp_players', []), n: ls.get('pp_n', 10), mode: ls.get('pp_mode', 'classic'), cats: ls.get('pp_cats', Object.keys(CATS)), seen: ls.get('pp_seen', null) };
 if (!S.seen){ const old = ls.get('pp_used', []); S.seen = old.filter(i=>Number.isInteger(i) && i<IDS.length).map(i=>IDS[i]); }
 if (ls.get('pp_catsv', 0) < 2){ ['fun','nourri','calc','france','mental'].forEach(k=>{ if(!S.cats.includes(k)) S.cats.push(k); }); ls.set('pp_catsv', 2); }
-S.cats = S.cats.filter(k=>CATS[k]);
+S.cats = Object.keys(CATS);
 let SEEN = new Set(S.seen);
 const save = () => { S.seen=[...SEEN]; Object.entries({players:S.players, n:S.n, mode:S.mode, cats:S.cats, seen:S.seen}).forEach(([k,v])=>ls.set('pp_'+k, v)); };
 let G = null;
@@ -46,9 +46,6 @@ function home(){
    <div class="seg">${[5,10,15,20].map(v=>`<button class="${S.n===v?'on':''}" data-n="${v}">${v}</button>`).join('')}</div>
    <div class="lbl" style="margin-top:14px"><span>Règle</span></div>
    <div class="seg two"><button class="${S.mode==='classic'?'on':''}" data-m="classic">Le plus proche<small>au-dessus ou en dessous</small></button><button class="${S.mode==='under'?'on':''}" data-m="under">Sans dépasser<small>trop haut = 0 point</small></button></div>
-  </div>
-  <div class="panel"><div class="lbl"><span>Thèmes</span><span>${avail} questions</span></div>
-   <div class="cats">${Object.entries(CATS).map(([k,v])=>`<button class="${S.cats.includes(k)?'on':''}" data-c="${k}">${v}</button>`).join('')}</div>
   </div>
   <div class="grow"></div>
   <button class="big" id="go" ${ok?'':'disabled'}>C'est parti !</button>
