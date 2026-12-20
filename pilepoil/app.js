@@ -23,8 +23,14 @@ const TARGET = (w=116) => `<svg width="${w}" height="${w}" viewBox="0 0 120 120"
 const FLAG = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#ff4f81" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="11" fill="#fff7e8"/><circle cx="20" cy="20" r="5" fill="#ffd23d"/></svg>`;
 
 // ---------- réglages
-let S = { players: ls.get('pp_players', []), n: ls.get('pp_n', 10), mode: ls.get('pp_mode', 'classic'), cats: ls.get('pp_cats', Object.keys(CATS)), used: ls.get('pp_used', []) };
-const save = () => Object.entries({players:S.players, n:S.n, mode:S.mode, cats:S.cats, used:S.used}).forEach(([k,v])=>ls.set('pp_'+k, v));
+const qid = q => { let h=2166136261; const t=q[1]; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); };
+const IDS = QUESTIONS.map(qid);
+let S = { players: ls.get('pp_players', []), n: ls.get('pp_n', 10), mode: ls.get('pp_mode', 'classic'), cats: ls.get('pp_cats', Object.keys(CATS)), seen: ls.get('pp_seen', null) };
+if (!S.seen){ const old = ls.get('pp_used', []); S.seen = old.filter(i=>Number.isInteger(i) && i<IDS.length).map(i=>IDS[i]); }
+if (ls.get('pp_catsv', 0) < 2){ ['fun','nourri','calc','france','mental'].forEach(k=>{ if(!S.cats.includes(k)) S.cats.push(k); }); ls.set('pp_catsv', 2); }
+S.cats = S.cats.filter(k=>CATS[k]);
+let SEEN = new Set(S.seen);
+const save = () => { S.seen=[...SEEN]; Object.entries({players:S.players, n:S.n, mode:S.mode, cats:S.cats, seen:S.seen}).forEach(([k,v])=>ls.set('pp_'+k, v)); };
 let G = null;
 
 function home(){
@@ -47,7 +53,7 @@ function home(){
   <div class="grow"></div>
   <button class="big" id="go" ${ok?'':'disabled'}>C'est parti !</button>
   <button class="ghost" id="rules">Comment on joue ?</button>
-  <div class="foot">${QUESTIONS.length} questions · ${QUESTIONS.length - S.used.length} jamais posées</div>
+  <div class="foot">${QUESTIONS.length} questions · ${IDS.filter(id=>!SEEN.has(id)).length} jamais posées</div>
  </div>`;
  $('#f').onsubmit = e => { e.preventDefault(); const v=$('#nm').value.trim().replace(/\s+/g,' ');
   if (!v) return; if (S.players.length>=12) return toast('12 joueurs maximum.');
@@ -61,10 +67,23 @@ function home(){
 }
 
 function pick(n){
- const pool = QUESTIONS.map((q,i)=>i).filter(i=>S.cats.includes(QUESTIONS[i][0]));
- let free = shuffle(pool.filter(i=>!S.used.includes(i)));
- if (free.length < n){ const fresh = new Set(free); S.used = S.used.filter(i=>!pool.includes(i)); free = [...free, ...shuffle(pool.filter(i=>!fresh.has(i)))]; }
- const out = free.slice(0, Math.min(n, pool.length)); S.used.push(...out); save(); return out;
+ // Jamais deux fois la même question tant qu'une catégorie n'est pas épuisée ; catégories mélangées.
+ const by = {};
+ S.cats.forEach(c=>by[c]=[]);
+ QUESTIONS.forEach((q,i)=>{ if(by[q[0]]) by[q[0]].push(i); });
+ const free = {};
+ Object.keys(by).forEach(c=>{ let f = by[c].filter(i=>!SEEN.has(IDS[i])); if(!f.length){ by[c].forEach(i=>SEEN.delete(IDS[i])); f = by[c].slice(); } free[c]=shuffle(f); });
+ const out=[]; let last=null;
+ const total = Object.values(by).reduce((s,a)=>s+a.length,0);
+ while(out.length < Math.min(n,total)){
+  let cs = Object.keys(free).filter(c=>free[c].length);
+  if(!cs.length){ Object.keys(by).forEach(c=>{ by[c].forEach(i=>SEEN.delete(IDS[i])); free[c]=shuffle(by[c].filter(i=>!out.includes(i))); }); out.forEach(i=>SEEN.add(IDS[i])); cs = Object.keys(free).filter(c=>free[c].length); if(!cs.length) break; }
+  if(cs.length>1) cs = cs.filter(c=>c!==last);
+  const w = cs.map(c=>Math.sqrt(free[c].length)); let r = Math.random()*w.reduce((s,x)=>s+x,0), k=0;
+  while(r>w[k] && k<cs.length-1){ r-=w[k]; k++; }
+  const c = cs[k], i = free[c].pop(); out.push(i); SEEN.add(IDS[i]); last=c;
+ }
+ save(); return out;
 }
 function start(){
  G = { qs: pick(S.n), qi: 0, mode: S.mode, players: S.players.map(name=>({name, score:0, exact:0})) };
